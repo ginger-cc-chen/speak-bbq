@@ -315,6 +315,7 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
   start(){},
   newSk(d=0){const ks=Object.keys(FOODS);return{kind:ks[Math.random()*ks.length|0],down:d,up:0,flip:0,born:.35,spd:.85+Math.random()*.3}},
   score(){return this.plates},
+  danger(){return this.sk.some(s=>s.down>=70)},
   rate:t=>4.5+4*Math.min(1,t/TOTAL),
   cur(){return this.sk[this.sel]},
   urgent(){let b=0;this.sk.forEach((s,i)=>{if(s.down>this.sk[b].down)b=i});return b},
@@ -377,6 +378,17 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
       const msg='⚠ '+FOODS[s.kind].name+' '+secs.toFixed(1)+' 秒後烤焦・'+hint;c.font='900 14px "Noto Sans TC",sans-serif';const w=Math.min(VW-16,c.measureText(msg).width+24);
       c.fillStyle=fl?'#EF4A3B':'#FF8A3D';c.strokeStyle='#2a0d06';c.lineWidth=3;c.beginPath();c.roundRect(VW/2-w/2,top-30,w,28,14);c.fill();c.stroke();
       c.fillStyle='#fff';c.textAlign='center';c.fillText(msg,VW/2,top-11);c.textAlign='left'}}
+    // Team Speak Catcher brushing BBQ sauce on the selected skewer
+    {const si=running?this.sel:1,sx=this.slotX(si),tx=Math.max(26,Math.min(VW-26,sx-46));this.bx=this.bx==null?tx:this.bx+(tx-this.bx)*.06;const bx=this.bx,by=VH-6,hop=BUDDY.cheer>0?Math.abs(Math.sin(now*9))*14:0;
+      const hx=bx+22,hy=by-hop-34,tip=cy+Math.sin(now*4)*46*k,tipx=sx-12*k;
+      c.strokeStyle='#8A5A30';c.lineWidth=3;c.beginPath();c.moveTo(hx,hy);c.lineTo(tipx,tip+8);c.stroke();
+      c.fillStyle='#5A2A12';c.save();c.translate(tipx,tip);c.rotate(Math.atan2(tip-hy,tipx-hx)+Math.PI/2);c.fillRect(-4,-2,8,12);c.fillStyle='#C9A15A';c.fillRect(-4,8,8,3);c.restore();
+      c.fillStyle='rgba(120,40,10,.55)';c.beginPath();c.ellipse(tipx+5*k,tip,5*k,10*k,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.5)';c.fillRect(tipx+3*k,tip-6*k,2,7*k);
+      if(Math.random()<.25)(this.drips=this.drips||[]).push({x:tipx+(Math.random()-.5)*6,y:tip+6,v:30+Math.random()*30,a:1});
+      for(const d of this.drips||[]){d.y+=d.v/60;d.a-=.03;c.fillStyle='rgba(110,40,12,'+d.a+')';c.fillRect(d.x,d.y,2,3)}if(this.drips)this.drips=this.drips.filter(d=>d.a>0);
+      drawMember(c,'catcher',bx,by-hop,now,BUDDY.cheer>0?'cheer':'brush',1);drawCheerFx(c,bx,by-40,now);
+      c.save();c.font='900 8px "Rubik Mono One",sans-serif';c.textAlign='center';c.fillStyle='#FFD166';c.fillRect(bx-24,by-hop-74,48,11);c.fillStyle='#3A1F14';c.fillText('CATCHER',bx,by-hop-65);c.restore();
+      BUDDY.hit={x:bx-22,y:by-hop-76,w:44,h:76};drawBuddyBubble(c,bx+(bx<VW/2?24:-24),by-hop-14,bx<VW/2?1:-1)}
     if(this.freeze>0){c.fillStyle='#FFD166';c.font='700 13px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillText('🎤 火候暫停中',VW/2,bot+18);c.textAlign='left'}},
   drawSk(c,kind,up,down){const F=FOODS[kind],self=this;c.lineJoin='round';
     const ol=()=>{c.lineWidth=2.5;c.strokeStyle='#2a160c'};
@@ -482,7 +494,7 @@ function correct(method){const q=S.q;S.q=null;S.ok++;if(method==='voice')S.voice
 function drawSos(){const box=$('#sosBox');box.innerHTML='';for(const r of GAME.rescues){const b=document.createElement('button');b.type='button';b.className='sos';b.innerHTML='<small>Team Speak</small>'+r.label;b.disabled=!S||!S.running||S.sos<=0||(r.id==='grab'&&!S.q);b.onclick=()=>rescue(r.id);box.append(b)}
   $('#sosCount').textContent='Team Speak 救援 ×'+(S?S.sos:SOS_MAX)}
 function rescue(id){if(!S||!S.running||S.paused||S.sos<=0)return;
-  if(id==='grab'){if(!S.q||S.lock)return;S.sos--;S.lock=true;const q=S.q;S.q=null;const sub=$('#qsub');sub.innerHTML='';const s=document.createElement('b');s.className='sosAns';s.textContent='✅ '+q.ans;sub.append(s);speak(q.ans);markRight(q.ans);floatText('Team Speak 幫你搶答！','#F6DE27',30);
+  if(id==='grab'){if(!S.q||S.lock)return;S.sos--;S.lock=true;const q=S.q;S.q=null;const sub=$('#qsub');sub.innerHTML='';const s=document.createElement('b');s.className='sosAns';s.textContent='✅ '+q.ans;sub.append(s);speak(q.ans);markRight(q.ans);floatText('Team Speak 幫你搶答！','#F6DE27',30);buddyCheer('交給我！');
     setTimeout(()=>{if(!S||!S.running)return;S.q=q;S.lock=false;correct('sos');drawSos()},1300)}
   else if(GAME.rescue(id)){S.sos--}
   drawSos()}
@@ -493,7 +505,7 @@ function loseHeart(msg){if(!S||!S.running)return;S.hearts--;S.hits++;SFX.hit();t
   if(S.hearts<=0){if(GAME.canRevive&&S.sos>0)offerRevive();else setTimeout(()=>end(false),500)}}
 function offerRevive(){S.paused=true;$('#modal').hidden=false;$('#mTxt').textContent='生命用完了！Team Speak 可以讓你復活（還有 '+S.sos+' 次救援）';
   const b=$('#mBtns');b.innerHTML='';const y=document.createElement('button');y.className='big';y.type='button';y.textContent='Team Speak 復活！';
-  y.onclick=()=>{S.sos--;S.hearts=2;drawHearts();drawSos();GAME.revive();$('#modal').hidden=true;S.paused=false;floatText('復活！','#C4F06E');SFX.tier()};
+  y.onclick=()=>{S.sos--;S.hearts=2;drawHearts();drawSos();GAME.revive();$('#modal').hidden=true;S.paused=false;floatText('復活！','#C4F06E');buddyCheer('復活！再衝一次！');SFX.tier()};
   const n=document.createElement('button');n.className='ghost';n.type='button';n.textContent='結束挑戰';n.onclick=()=>{$('#modal').hidden=true;end(false)};b.append(y,n)}
 
 /* ---------- timer + tiers ---------- */
@@ -596,10 +608,53 @@ async function makeCard(win,sec,d,score){try{await document.fonts.ready}catch{}
   const link=GAME_URL?GAME_URL.replace(/^https?:\/\//,''):'usespeak.com';c.fillText(link,W-60,890);c.textAlign='left';
   return k.toDataURL('image/png')}
 
+
+/* ---------- Team Speak buddy (Trainer / Catcher / Planner / Leader) ---------- */
+const BUDDY={say:'',sayT:0,cool:2.5,cheer:0,hit:null,danger:false};
+function buddySay(t,secs=2.6){BUDDY.say=t;BUDDY.sayT=secs}
+function buddyCheer(t){BUDDY.cheer=1.4;buddySay(t||'交給我！',1.8)}
+function buddyUpdate(dt){if(!S||!S.running){BUDDY.danger=false;return}const d=!!(GAME.danger&&GAME.danger())&&S.sos>0;
+  if(BUDDY.cheer>0)BUDDY.cheer-=dt;if(BUDDY.sayT>0)BUDDY.sayT-=dt;BUDDY.danger=d;
+  if(d){if(BUDDY.sayT<=0||!/快/.test(BUDDY.say))buddySay('快找我幫忙！',1.2);return}
+  BUDDY.cool-=dt;if(BUDDY.cool<=0&&BUDDY.sayT<=0){BUDDY.cool=7;buddySay(S.sos>0?'可以找我幫忙！':'加油！你可以的！',3)}}
+const TEAM_LOOK={trainer:{hair:'#E0662B',band:'#1C49FF',top:'#1C49FF',bot:'#1C49FF',leg:'#7D8291',warm:'#fff',shoe:'#1C49FF'},
+  catcher:{hair:'#8A5A35',top:'#1C49FF',bot:'#1C49FF',leg:'#1C49FF',strap:'#0E2A9E',belt:'#C9A15A',shoe:'#fff'}};
+function drawMember(c,id,x,y,now,pose,face=1,sc=1.3){const L=TEAM_LOOK[id],up=pose==='cheer';c.save();c.translate(Math.round(x),Math.round(y));c.scale(face*sc,sc);
+  c.fillStyle='rgba(27,42,74,.2)';c.beginPath();c.ellipse(0,0,11,3,0,0,7);c.fill();
+  c.fillStyle=L.leg;c.fillRect(-6,-14,5,12);c.fillRect(1,-14,5,12);if(L.warm){c.fillStyle=L.warm;c.fillRect(-7,-8,7,5);c.fillRect(0,-8,7,5)}
+  if(id==='catcher'){c.fillStyle='#0E2A9E';c.fillRect(-6,-9,5,3);c.fillRect(1,-9,5,3)}
+  c.fillStyle=L.shoe;c.fillRect(-8,-3,7,3);c.fillRect(1,-3,7,3);c.fillStyle='#1B2A4A';c.fillRect(-8,-1,7,1);c.fillRect(1,-1,7,1);
+  c.fillStyle=L.bot;c.fillRect(-7,-17,14,5);
+  c.fillStyle=L.top;c.fillRect(-8,-28,16,13);
+  if(id==='trainer'){c.fillStyle='#fff';c.fillRect(-1,-28,2,13);c.fillStyle='#9AA3B5';c.fillRect(-9,-18,7,5);c.fillStyle='#1B2A4A';c.fillRect(-8,-17,2,2);c.fillRect(-5,-17,2,2)}
+  else{c.fillStyle=L.strap;c.fillRect(-6,-28,2,12);c.fillRect(4,-28,2,12);c.fillStyle=L.belt;c.fillRect(-8,-17,16,2);c.fillRect(3,-17,4,4)}
+  c.fillStyle=L.top;c.fillRect(-11,-27,3,9);c.fillStyle='#F2C29B';c.fillRect(-11,-19,3,3);
+  if(up){c.fillStyle=L.top;c.fillRect(8,-38,3,11);c.fillStyle='#F2C29B';c.fillRect(7,-41,5,4)}
+  else if(pose==='brush'){c.fillStyle=L.top;c.fillRect(8,-27,8,3);c.fillStyle='#F2C29B';c.fillRect(15,-28,3,4)}
+  else{const w=Math.sin(now*10)>0;c.fillStyle=L.top;c.fillRect(8,w?-34:-30,3,8);c.fillStyle='#F2C29B';c.fillRect(8,w?-37:-33,4,3)}
+  c.fillStyle='#F2C29B';c.fillRect(-7,-41,14,13);
+  c.fillStyle=L.hair;const curls=id==='trainer'?[[-7,-42,5],[-1,-45,6],[6,-42,5],[-9,-36,4],[9,-36,4],[-9,-31,3],[9,-31,3]]:[[-6,-42,4],[0,-44,5],[6,-42,4],[-8,-38,3],[8,-38,3]];
+  for(const [a,b,r] of curls){c.beginPath();c.arc(a,b,r,0,7);c.fill()}
+  if(L.band){c.fillStyle=L.band;c.fillRect(-8,-42,16,2)}
+  c.fillStyle='#1B2A4A';c.fillRect(-4,-36,2,2);c.fillRect(2,-36,2,2);c.fillRect(-2,-32,4,1);if(up||pose==='wave'){c.fillStyle='#E2463B';c.fillRect(-1,-32,3,2)}
+  c.fillStyle='#FF9AA2';c.fillRect(-6,-33,2,1);c.fillRect(5,-33,2,1);c.restore()}
+function drawBuddyBubble(c,x,y,dir){if(BUDDY.sayT<=0||!S||!S.running)return;const t=BUDDY.say,d=BUDDY.danger;c.save();c.font='900 13px "Noto Sans TC",sans-serif';
+  const sub=S.sos>0?'點我或按下方按鈕・剩 '+S.sos+' 次':'',w=Math.max(c.measureText(t).width,sub?(c.font='700 10px "Noto Sans TC",sans-serif',c.measureText(sub).width):0)+18,h=sub?40:26;
+  let bx=dir>0?x+6:x-6-w;bx=Math.max(4,Math.min(VW-w-4,bx));const by=y-h;
+  c.fillStyle=d?'#FFE3DF':'#fff';c.strokeStyle=d?'#E2463B':'#1B2A4A';c.lineWidth=2.5;c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.stroke();
+  c.beginPath();c.moveTo(x-5,by+h-1);c.lineTo(x,by+h+8);c.lineTo(x+5,by+h-1);c.fill();c.beginPath();c.moveTo(x-5,by+h);c.lineTo(x,by+h+8);c.lineTo(x+5,by+h);c.stroke();
+  c.fillStyle=d?'#C8281E':'#1B2A4A';c.font='900 13px "Noto Sans TC",sans-serif';c.textAlign='left';c.fillText(t,bx+9,by+18);
+  if(sub){c.fillStyle='#2F6BFF';c.font='700 10px "Noto Sans TC",sans-serif';c.fillText(sub,bx+9,by+33)}c.restore()}
+function drawCheerFx(c,x,y,now){if(BUDDY.cheer<=0)return;const k=1-BUDDY.cheer/1.4;c.save();c.globalAlpha=Math.max(0,1-k);c.fillStyle='#FFD45C';
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2+now,r=14+k*26;c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,3,0,7);c.fill()}c.restore()}
+cv.addEventListener('pointerdown',e=>{const h=BUDDY.hit;if(!h||!S||!S.running||S.paused)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/SC,y=(e.clientY-r.top)/SC;
+  if(x<h.x||x>h.x+h.w||y<h.y||y>h.y+h.h)return;e.stopImmediatePropagation();
+  if(S.sos<=0){buddySay('救援用完了，加油！',2);return}if(S.q&&!S.lock)rescue('grab');else buddySay('等下一題我再幫你！',1.6)});
+
 /* ---------- main loop ---------- */
 let last=0;
 function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,((ts-last)/1000)||0);last=ts;
-  if(S&&S.running&&!S.paused){S.t+=dt;GAME.update(dt,S.t);$('#score').textContent=GAME.scoreText(GAME.score());tickTime()}
+  if(S&&S.running&&!S.paused){S.t+=dt;GAME.update(dt,S.t);buddyUpdate(dt);$('#score').textContent=GAME.scoreText(GAME.score());tickTime()}
   ctx.setTransform(DPR*SC,0,0,DPR*SC,0,0);ctx.clearRect(0,0,VW,VH);GAME.render(ctx,S?S.t:0,ts/1000)}
 document.addEventListener('keydown',e=>{if(!S||!S.running||S.paused)return;if(e.target.tagName==='INPUT')return;
   const n=+e.key||({a:1,b:2,c:3}[e.key.toLowerCase()]||0);if(n>=1&&n<=3&&!(GAME.key&&/^[sS]$/.test(e.key))){const b=document.querySelectorAll('.opt')[n-1];if(b&&!b.disabled)b.click()}else if(GAME.key&&GAME.key(e))e.preventDefault()});
