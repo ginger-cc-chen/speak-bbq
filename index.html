@@ -34,7 +34,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline
 #tfill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--lime),var(--yellow))}
 #tbar i{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--navy)}
 #tlabel{position:absolute;right:4px;top:50%;transform:translateY(-50%);font-family:var(--pix);font-size:8px;color:var(--navy)}
-#tiers{position:relative;height:13px;font-size:10px;color:var(--sky)}
+#tiers{position:relative;height:17px;font-size:13px;font-weight:700;color:var(--sky)}
 #tiers span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 #tiers span:last-child{transform:translateX(-100%)}
 #tiers span.got{color:var(--lime);font-weight:700}
@@ -90,9 +90,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--yellow);outline
 .rules li{padding-left:18px;position:relative}
 .rules li::before{content:"";position:absolute;left:2px;top:8px;width:8px;height:8px;background:var(--blue)}
 .rules b{color:var(--blue)}
-.tierline{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center}
+.tierline{display:grid;grid-template-columns:1fr;gap:4px;text-align:center}
 .tierline div{background:#fff;border:2px solid var(--navy);padding:6px 2px;font-size:11px;line-height:1.3}
-.tierline b{display:block;font-size:14px;color:var(--blue)}
+.tierline b{display:block;font-size:15px;color:var(--blue)}
+.tierline .goal{font-size:22px;font-weight:900;line-height:1.25;padding:12px 6px}
+.tierline .goal em{font-style:normal;font-size:40px;color:#E2463B;margin:0 2px}
+.tierline .goal b{margin-top:6px}
 .tierline div:last-child{background:var(--yellow)}
 label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .inp{border:3px solid var(--navy);padding:10px;font-size:16px;background:#fff;color:var(--navy);min-width:0}
@@ -101,6 +104,7 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .chal{background:var(--yellow);border:2px solid var(--navy);padding:8px 10px;font-weight:700;font-size:14px}
 .note{font-size:12px;color:#3d4c7a;margin:0}
 #count{display:flex;align-items:center;justify-content:center;font-family:var(--pix);font-size:64px;color:var(--yellow);background:rgba(2,31,89,.6)}
+[hidden]{display:none!important}
 #modal{display:flex;align-items:center}
 #modal .card{text-align:center}
 .mbtns{display:grid;gap:8px}
@@ -113,6 +117,7 @@ label.nm{display:grid;gap:4px;font-size:13px;font-weight:700}
 .lead p{margin:0;font-size:13px;line-height:1.5}
 .lead form{display:flex;gap:6px}
 .lead form .inp{flex:1;padding:8px}
+.lead .trial{display:block;text-align:center;text-decoration:none;cursor:pointer;border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;font-size:17px;padding:12px;box-shadow:3px 3px 0 var(--navy)}
 .lead form button{border:3px solid var(--navy);background:var(--yellow);color:var(--navy);font-weight:900;padding:0 14px}
 #leadNote.ok{color:#1d7a2e;font-weight:700}
 #leadNote.err{color:var(--red);font-weight:700}
@@ -175,7 +180,7 @@ body{background:#1A1033}
       <div class="logos"><img id="lgW" alt="Speak"><img id="lgV" alt=""></div>
       <h1 class="title">烤肉翻面<small>中秋夜，答對英文才能翻肉串</small></h1>
       <div id="chal" class="chal" hidden></div>
-      <ul class="rules"><li>烤架上同時有 3 串肉，<b>答對英文才能幫一串「翻面」或「上菜」</b></li><li>點一下肉串選它（預設選最快焦的），看顏色判斷熟度，粉紅生肉烤到金黃焦糖色就能上菜，變黑就是快焦了；快焦會倒數提醒，<b>烤焦扣一顆心</b></li><li>用說的答對，<b>火候暫停 2 秒</b>；喊 “Flip!” 或 “Serve!” 也可以</li><li><b>Team Speak 救援 3 次</b>：卡住時幫你搶答</li><li>撐越久折扣越多，<b>滿 2 分鐘現折 NT$1200</b></li></ul>
+      <ul class="rules"><li>烤架上同時有 4 串肉，<b>答對英文才能幫一串「翻面」或「上菜」</b></li><li>點一下肉串選它（預設選最快焦的），看顏色判斷熟度，粉紅生肉烤到金黃焦糖色就能上菜，變黑就是快焦了；快焦會倒數提醒，<b>烤焦扣一顆心</b></li><li>用說的答對，<b>火候暫停 2 秒</b>；喊 “Flip!” 或 “Serve!” 也可以</li><li><b>Team Speak 救援 3 次</b>：卡住時幫你搶答</li><li><b>兩分鐘內烤好 5 串，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
       <div class="tierline" id="tierline"></div>
       <label class="nm">你的名字（放在分享卡上）<input id="nameIn" class="inp" maxlength="12" placeholder="例如：小明" autocomplete="nickname"></label>
       <button id="startBtn" class="big" type="button">開始挑戰</button>
@@ -191,13 +196,11 @@ body{background:#1A1033}
       <h2 class="title" id="rTitle" style="font-size:18px"></h2>
       <div class="rstats" id="rStats"></div>
       <div class="lead" id="lead">
-        <div class="k">保留 Speak 折扣</div>
-        <div class="v">Speak 現折 NT$<span id="leadD">0</span></div>
-        <p id="leadTxt"></p>
-        <form id="leadForm"><input id="email" class="inp" type="email" required placeholder="you@email.com" autocomplete="email"><button type="submit">送出</button></form>
-        <p id="leadNote" class="note"></p>
+        <div class="k">🎁 遊戲獎勵</div>
+        <div class="v">Speak <span>14 天</span>免費試用</div>
+        <p>不用留 email、不綁信用卡，點一下就解鎖。</p>
+        <a id="trialBtn" class="trial" target="_blank" rel="noopener">立即解鎖 14 天免費試用 ↗</a>
       </div>
-      <div class="chal" id="noLead" hidden>撐滿 30 秒就能解鎖折扣，再挑戰一次！</div>
       <img id="cardImg" alt="分享卡">
       <p class="note" id="cardTip">手機長按圖片就能存下來分享</p>
       <div class="rbtns"><button id="againBtn" class="big" type="button">再玩一次</button><button id="copyBtn" class="ghost" type="button">複製挑戰連結</button><a id="dlBtn" class="ghost" download="speak-share.png" hidden>下載分享卡</a></div>
@@ -302,7 +305,7 @@ const PART={m:{raw:[214,36,58],ck:[124,58,28],h:28,w:38,sh:'beef'},p:{raw:[64,17
   f:{raw:[234,110,124],ck:[176,92,40],h:26,w:40,sh:'belly'},h:{raw:[186,134,92],ck:[104,62,32],h:34,w:36,sh:'shroom'},y:{raw:[252,222,96],ck:[232,156,36],h:28,w:40,sh:'corn'}};
 const SAUS={raw:[236,112,124],ck:[166,44,30]};
 const FAT={raw:[252,240,236],ck:[236,186,110]};
-const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,wrongMsg:'火突然變大',waitTag:'翻面',
+const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,wrongMsg:'火突然變大',waitTag:'翻面',goal:{n:5,txt:'烤好 <em>5</em> 串',plain:'烤好 5 串',hud:n=>'已烤好 '+n+'/5 串'},
   rescues:[{id:'grab',label:'搶答'}],
   words:BANK.words,fills:BANK.fills,qas:BANK.qas,sents:BANK.sents,
   mix:t=>({word:.27-.07*t,fill:.27,qa:.26,sent:.2+.07*t}),
@@ -310,7 +313,7 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
   scoreText:n=>n+' 串',chalText:n=>'在中秋烤肉烤好了 '+n+' 串',
   card:{font:"'Rubik Mono One'",bg:'#FFF1DC',frame:'#3A1F14',ink:'#3A1F14',accent:'#D9480F'},
   /* ---- state ---- */
-  N:3,
+  N:4,
   init(){this.plates=0;this.perfect=0;this.burnt=0;this.ready=false;this.manual=false;this.freeze=0;this.smoke=[];this.sel=0;this.sk=[];for(let i=0;i<this.N;i++)this.sk.push(this.newSk(i*16));this.btnKey='';this.syncBtns()},
   start(){},
   newSk(d=0){const ks=Object.keys(FOODS);return{kind:ks[Math.random()*ks.length|0],down:d,up:0,flip:0,born:.35,spd:.85+Math.random()*.3}},
@@ -374,12 +377,12 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
       c.textAlign='left'}
     // banner for the most urgent skewer
     if(running){const u=this.urgent(),s=this.sk[u];if(s.down>=72){const r=this.rate(t)*s.spd,secs=Math.max(0,(100-s.down)/r+Math.max(0,this.freeze)),fl=Math.floor(now*(secs<1.5?8:4))%2;
-      const hint=this.ready&&this.sel===u?(this.canServe(s)?'請盡快上菜！':'快翻面！'):this.ready?'點這串！':(this.canServe(s)?'快答題，盡快上菜！':'快答題，才能翻面！');
-      const msg='⚠ '+FOODS[s.kind].name+' '+secs.toFixed(1)+' 秒後烤焦・'+hint;c.font='900 14px "Noto Sans TC",sans-serif';const w=Math.min(VW-16,c.measureText(msg).width+24);
+      const hint=this.ready&&this.sel===u?(this.canServe(s)?'快上菜':'快翻面'):this.ready?'點它':'快答題';
+      const msg='⚠ '+FOODS[s.kind].name+'快焦了・'+hint;c.font='900 14px "Noto Sans TC",sans-serif';const w=Math.min(VW-16,c.measureText(msg).width+24);
       c.fillStyle=fl?'#EF4A3B':'#FF8A3D';c.strokeStyle='#2a0d06';c.lineWidth=3;c.beginPath();c.roundRect(VW/2-w/2,top-30,w,28,14);c.fill();c.stroke();
       c.fillStyle='#fff';c.textAlign='center';c.fillText(msg,VW/2,top-11);c.textAlign='left'}}
     // Team Speak Catcher brushing BBQ sauce on the selected skewer
-    {const si=running?this.sel:1,sx=this.slotX(si),tx=Math.max(26,Math.min(VW-26,sx-46));this.bx=this.bx==null?tx:this.bx+(tx-this.bx)*.06;const bx=this.bx,by=VH-6,hop=BUDDY.cheer>0?Math.abs(Math.sin(now*9))*14:0;
+    {const si=running?this.sel:1,sx=this.slotX(si),tx=Math.max(36,Math.min(VW-36,sx-46));this.bx=this.bx==null?tx:this.bx+(tx-this.bx)*.06;const bx=this.bx,by=VH-6,hop=BUDDY.cheer>0?Math.abs(Math.sin(now*9))*14:0;
       const hx=bx+22,hy=by-hop-34,tip=cy+Math.sin(now*4)*46*k,tipx=sx-12*k;
       c.strokeStyle='#8A5A30';c.lineWidth=3;c.beginPath();c.moveTo(hx,hy);c.lineTo(tipx,tip+8);c.stroke();
       c.fillStyle='#5A2A12';c.save();c.translate(tipx,tip);c.rotate(Math.atan2(tip-hy,tipx-hx)+Math.PI/2);c.fillRect(-4,-2,8,12);c.fillStyle='#C9A15A';c.fillRect(-4,8,8,3);c.restore();
@@ -387,8 +390,8 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
       if(Math.random()<.25)(this.drips=this.drips||[]).push({x:tipx+(Math.random()-.5)*6,y:tip+6,v:30+Math.random()*30,a:1});
       for(const d of this.drips||[]){d.y+=d.v/60;d.a-=.03;c.fillStyle='rgba(110,40,12,'+d.a+')';c.fillRect(d.x,d.y,2,3)}if(this.drips)this.drips=this.drips.filter(d=>d.a>0);
       drawMember(c,'catcher',bx,by-hop,now,BUDDY.cheer>0?'cheer':'brush',1);drawCheerFx(c,bx,by-40,now);
-      c.save();c.font='900 8px "Rubik Mono One",sans-serif';c.textAlign='center';c.fillStyle='#FFD166';c.fillRect(bx-24,by-hop-74,48,11);c.fillStyle='#3A1F14';c.fillText('CATCHER',bx,by-hop-65);c.restore();
-      BUDDY.hit={x:bx-22,y:by-hop-76,w:44,h:76};drawBuddyBubble(c,bx+(bx<VW/2?24:-24),by-hop-14,bx<VW/2?1:-1)}
+      c.save();c.font='900 8px "Rubik Mono One",sans-serif';c.textAlign='center';c.fillStyle='#FFD166';c.fillRect(bx-32,by-hop-74,64,11);c.fillStyle='#3A1F14';c.fillText('TEAM SPEAK',bx,by-hop-65);c.restore();
+      BUDDY.hit={x:bx-22,y:by-hop-76,w:44,h:76};drawBuddyBubble(c,bx+(bx<VW/2?26:-26),VH-68,bx<VW/2?1:-1,1)}
     if(this.freeze>0){c.fillStyle='#FFD166';c.font='700 13px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillText('🎤 火候暫停中',VW/2,bot+18);c.textAlign='left'}},
   drawSk(c,kind,up,down){const F=FOODS[kind],self=this;c.lineJoin='round';
     const ol=()=>{c.lineWidth=2.5;c.strokeStyle='#2a160c'};
@@ -434,7 +437,12 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
 /* ================= shared core: questions, speech, Team Speak, timer, discount, result card ================= */
 const $=s=>document.querySelector(s);
 const TOTAL=120;                                   // seconds to full clear
-const TIERS=[[30,800],[60,900],[90,1000],[120,1200]]; // survive N sec -> NT$ off
+const TIERS=[[30,800],[60,900],[90,1000],[120,1200]]; // survive N sec -> star level (second value is only a verdict key)
+const STARS={800:'★',900:'★★',1000:'★★★',1200:'👑'};
+// 14 天免費試用連結：填上後結算畫面的按鈕就會直接打開
+const TRIAL_URL='';
+const unlocked=win=>GAME.goal?GAME.score()>=GAME.goal.n:win;
+const goalText=()=>GAME.goal?'兩分鐘內'+GAME.goal.plain:'撐滿 2 分鐘';
 const discountFor=s=>{let d=0;for(const[t,v] of TIERS)if(s>=t)d=v;return d};
 const SHEET_URL='https://script.google.com/macros/s/AKfycbytMI6UI4jL2W0PApDs3NWb5lCeUHJEVFto3uKzvJg6HNtt1LLXG9KQVHZZ6N3fTjuW/exec';
 const SOS_MAX=3,HEARTS=3;
@@ -509,11 +517,13 @@ function offerRevive(){S.paused=true;$('#modal').hidden=false;$('#mTxt').textCon
   const n=document.createElement('button');n.className='ghost';n.type='button';n.textContent='結束挑戰';n.onclick=()=>{$('#modal').hidden=true;end(false)};b.append(y,n)}
 
 /* ---------- timer + tiers ---------- */
-function setupTiers(){const t=$('#tiers');t.innerHTML='';TIERS.forEach(([s,v])=>{const e=document.createElement('span');e.textContent='NT$'+v;e.dataset.s=s;e.style.left=(s/TOTAL*100)+'%';t.append(e)});
-  const tl=$('#tierline');tl.innerHTML='';TIERS.forEach(([s,v])=>{const d=document.createElement('div');d.innerHTML='撐 '+(s>=120?'滿 2 分':s+' 秒')+'<b>NT$'+v+'</b>';tl.append(d)})}
+function setupTiers(){const t=$('#tiers');t.innerHTML='';const e=document.createElement('span');e.textContent=GAME.goal?GAME.goal.hud(0)+' → 🎁 14 天試用':'🎁 14 天免費試用';e.dataset.s=TOTAL;e.style.left='100%';t.append(e);
+  const tl=$('#tierline');tl.innerHTML=GAME.goal?'<div class="goal"><em>2</em> 分鐘內<br>'+GAME.goal.txt+'<b>🎁 解鎖 Speak 14 天免費試用</b></div>':'<div class="goal">撐滿 <em>2</em> 分鐘<b>🎁 解鎖 Speak 14 天免費試用</b></div>'}
+function goalTick(){if(!GAME.goal||S.got.includes('goal'))return;const sp=$('#tiers span');if(!sp)return;const n=GAME.score();if(n!==S.lastGoal){S.lastGoal=n;sp.textContent=GAME.goal.hud(Math.min(n,GAME.goal.n))+' → 🎁 14 天試用'}
+  if(n>=GAME.goal.n){S.got.push('goal');sp.classList.add('got');sp.textContent='🎁 已解鎖 14 天試用！';SFX.tier();floatText('🎁 解鎖 14 天免費試用！','#F6DE27',24)}}
 function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function tickTime(){const t=Math.min(TOTAL,S.t);$('#tfill').style.width=(t/TOTAL*100)+'%';$('#tlabel').textContent=fmt(t)+' / 2:00';
-  for(const[s,v] of TIERS)if(t>=s&&!S.got.includes(s)){S.got.push(s);document.querySelector('#tiers span[data-s="'+s+'"]').classList.add('got');if(s<TOTAL){SFX.tier();floatText('解鎖現折 NT$'+v+'！','#F6DE27',22)}}
+  goalTick();if(!GAME.goal&&t>=TOTAL&&!S.got.includes(TOTAL)){S.got.push(TOTAL);document.querySelector('#tiers span').classList.add('got')}
   const left=TOTAL-S.t;$('#app').classList.toggle('final',left<=10);if(left<=10){const sec=Math.ceil(left);if(sec!==S.lastTick){S.lastTick=sec;SFX.tick()}}
   if(S.t>=TOTAL)end(true)}
 
@@ -565,21 +575,19 @@ function end(win){if(!S||!S.running)return;S.running=false;S.paused=true;if(win)
   const sec=Math.floor(Math.min(TOTAL,S.t)),d=discountFor(sec),score=GAME.score();S.result={win,sec,d,score};
   setTimeout(()=>showResult(win,sec,d,score),win?600:900)}
 function showResult(win,sec,d,score){$('#result').hidden=false;$('#result').scrollTop=0;
-  $('#rTitle').innerHTML=(win?'🎉 撐滿兩分鐘！':'挑戰結束')+'<small>'+GAME.verdict(d)[0]+'</small>';
+  const U=unlocked(win);$('#rTitle').innerHTML=(U?'🎉 '+(GAME.goal?GAME.goal.plain:'撐滿兩分鐘')+'，解鎖成功！':'挑戰結束')+'<small>'+GAME.verdict(d)[0]+'</small>';
   const st=$('#rStats');st.innerHTML='';[[fmt(sec),'撐了'],[GAME.scoreText(score),GAME.scoreName],[S.voice+' 次','用說的答對']].forEach(([v,k])=>{const e=document.createElement('div');const b=document.createElement('b');b.textContent=v;e.append(b,k);st.append(e)});
-  $('#lead').hidden=!d;$('#noLead').hidden=!!d;$('#leadD').textContent=d;$('#leadTxt').textContent='你撐了 '+fmt(sec)+'，解鎖現折 NT$'+d+'！留下 email，我們會在 2027/01/05 把折扣連結寄給你。';
-  $('#leadNote').className='note';$('#leadNote').textContent=SHEET_URL?'只用來寄折扣，不會拿去做別的事。':'';$('#email').value='';
+  const tb=$('#trialBtn'),ld=$('#lead');ld.classList.toggle('miss',!U);tb.hidden=!U;
+  ld.querySelector('.k').textContent=U?'🎁 成功解鎖':'🎁 差一點！';
+  ld.querySelector('p').textContent=U?'不用留 email、不綁信用卡，點一下就解鎖。':goalText()+'就能解鎖 Speak 14 天免費試用（不綁信用卡），再挑戰一次！';
+  if(TRIAL_URL)tb.href=TRIAL_URL;else tb.removeAttribute('href');
   makeCard(win,sec,d,score).then(url=>{$('#cardImg').src=url;const dl=$('#dlBtn');if(GAME_URL){dl.hidden=false;dl.href=url}else dl.hidden=true})}
 $('#againBtn').onclick=()=>begin(S?S.name:'');
 $('#copyBtn').onclick=()=>{const link=challengeLink();if(!link){toast('正式網站上才會有挑戰連結');return}
   const done=()=>toast('已複製挑戰連結，貼給朋友吧！');try{navigator.clipboard.writeText(link).then(done,()=>prompt('複製這個連結',link))}catch{toast(link,4000)}};
 function challengeLink(){if(!GAME_URL||!S||!S.result)return'';const u=new URL(GAME_URL);u.searchParams.set('c',S.result.score);if(S.name)u.searchParams.set('n',S.name);return u.toString()}
 function nowTW(){try{return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date())}catch{return new Date().toISOString().slice(0,16).replace('T',' ')}}
-$('#leadForm').onsubmit=e=>{e.preventDefault();const email=$('#email').value.trim(),note=$('#leadNote');if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){note.className='err';note.textContent='email 格式好像不對，再檢查一次';return}
-  note.className='note';note.textContent='送出中…';
-  fetch(SHEET_URL,{method:'POST',mode:'no-cors',body:new URLSearchParams({date:nowTW(),email,role:GAME.title,charge:String(S.result.score),discount:String(S.result.d)})})
-   .then(()=>{note.className='ok';note.textContent='✅ 收到了！2027/01/05 會把 NT$'+S.result.d+' 折扣寄到 '+email})
-   .catch(()=>{note.className='err';note.textContent='送不出去，請截圖這個畫面保留紀錄（預覽環境不能送出，正式網站才會寫入）'})};
+$('#trialBtn').addEventListener('click',e=>{if(!TRIAL_URL){e.preventDefault();toast('試用連結準備中，請稍後再試')}});
 
 /* ---------- share card ---------- */
 
@@ -603,7 +611,7 @@ async function makeCard(win,sec,d,score){try{await document.fonts.ready}catch{}
   c.beginPath();c.moveTo(110,690);c.lineTo(130,668);c.lineTo(150,690);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(113,686,34,8);
   c.fillStyle=T.ink;c.font='900 30px "Noto Sans TC",sans-serif';wrapText(c,zh,84,738,W-170,38);c.font='700 24px "Noto Sans TC",sans-serif';c.fillStyle=T.accent;c.fillText(en,84,796);
   // discount + link
-  if(d){c.fillStyle='#F6DE27';c.fillRect(60,836,250,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,250,64);c.fillStyle='#021F59';c.font='900 30px "Noto Sans TC",sans-serif';c.fillText('現折 NT$'+d,78,880)}
+  c.fillStyle='#F6DE27';c.fillRect(60,836,330,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,330,64);c.fillStyle='#021F59';c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(unlocked(win)?'🎁 解鎖 14 天免費試用':'🎁 差一點解鎖試用',76,878)
   c.fillStyle=T.ink;c.font='700 22px "Noto Sans TC",sans-serif';c.textAlign='right';c.fillText('你敢挑戰嗎？',W-60,862);c.font='16px "Noto Sans TC",sans-serif';
   const link=GAME_URL?GAME_URL.replace(/^https?:\/\//,''):'usespeak.com';c.fillText(link,W-60,890);c.textAlign='left';
   return k.toDataURL('image/png')}
@@ -638,8 +646,8 @@ function drawMember(c,id,x,y,now,pose,face=1,sc=1.3){const L=TEAM_LOOK[id],up=po
   if(L.band){c.fillStyle=L.band;c.fillRect(-8,-42,16,2)}
   c.fillStyle='#1B2A4A';c.fillRect(-4,-36,2,2);c.fillRect(2,-36,2,2);c.fillRect(-2,-32,4,1);if(up||pose==='wave'){c.fillStyle='#E2463B';c.fillRect(-1,-32,3,2)}
   c.fillStyle='#FF9AA2';c.fillRect(-6,-33,2,1);c.fillRect(5,-33,2,1);c.restore()}
-function drawBuddyBubble(c,x,y,dir){if(BUDDY.sayT<=0||!S||!S.running)return;const t=BUDDY.say,d=BUDDY.danger;c.save();c.font='900 13px "Noto Sans TC",sans-serif';
-  const sub=S.sos>0?'點我或按下方按鈕・剩 '+S.sos+' 次':'',w=Math.max(c.measureText(t).width,sub?(c.font='700 10px "Noto Sans TC",sans-serif',c.measureText(sub).width):0)+18,h=sub?40:26;
+function drawBuddyBubble(c,x,y,dir,short){if(BUDDY.sayT<=0||!S||!S.running)return;const t=BUDDY.say,d=BUDDY.danger;c.save();c.font='900 13px "Noto Sans TC",sans-serif';
+  const sub=!short&&S.sos>0?'點我或按下方按鈕・剩 '+S.sos+' 次':'',w=Math.max(c.measureText(t).width,sub?(c.font='700 10px "Noto Sans TC",sans-serif',c.measureText(sub).width):0)+18,h=sub?40:26;
   let bx=dir>0?x+6:x-6-w;bx=Math.max(4,Math.min(VW-w-4,bx));const by=y-h;
   c.fillStyle=d?'#FFE3DF':'#fff';c.strokeStyle=d?'#E2463B':'#1B2A4A';c.lineWidth=2.5;c.beginPath();c.roundRect(bx,by,w,h,10);c.fill();c.stroke();
   c.beginPath();c.moveTo(x-5,by+h-1);c.lineTo(x,by+h+8);c.lineTo(x+5,by+h-1);c.fill();c.beginPath();c.moveTo(x-5,by+h);c.lineTo(x,by+h+8);c.lineTo(x+5,by+h);c.stroke();
