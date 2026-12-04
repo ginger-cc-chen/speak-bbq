@@ -309,7 +309,7 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
   rescues:[{id:'grab',label:'搶答'}],
   words:BANK.words,fills:BANK.fills,qas:BANK.qas,sents:BANK.sents,
   mix:t=>({word:.27-.07*t,fill:.27,qa:.26,sent:.2+.07*t}),
-  verdict(d){return({0:['肉還沒翻就焦了…再烤一次！',"Oops, it's burnt!"],800:['烤肉學徒，火候還在練','Nice try, chef!'],900:['中秋烤肉主力，大家都在等你翻','Smells so good!'],1000:['烤肉攤老闆等級','Pro griller!'],1200:['烤神降臨！撐滿兩分鐘','BBQ master!']})[d]},
+  verdict(d){return({0:['最佳勇氣獎｜肉還沒翻面，心就先焦了',"Oops, it's burnt!"],800:['最佳新手獎｜一面生、一面熟，像極了曖昧','Nice try, chef!'],900:['潛力手速獎｜烤肉醬刷了三層，英文也終於上色了','Smells so good!'],1000:['烤肉常客｜千里之外，都聞得到你的烤肉香','Pro griller!'],1200:['烤肉之神｜稻香都比不上你的肉香，烤肉王就是你！','BBQ master!']})[d]},
   scoreText:n=>n+' 串',chalText:n=>'在中秋烤肉烤好了 '+n+' 串',
   card:{font:"'Rubik Mono One'",bg:'#FFF1DC',frame:'#3A1F14',ink:'#3A1F14',accent:'#D9480F'},
   /* ---- state ---- */
