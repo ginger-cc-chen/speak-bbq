@@ -601,7 +601,8 @@ async function makeCard(win,sec,d,score){try{await document.fonts.ready}catch{}
   // bubble
   const [zh,en]=GAME.verdict(d);c.fillStyle='#fff';c.strokeStyle=T.ink;c.lineWidth=5;c.beginPath();c.rect(60,690,W-120,124);c.fill();c.stroke();
   c.beginPath();c.moveTo(110,690);c.lineTo(130,668);c.lineTo(150,690);c.fill();c.stroke();c.fillStyle='#fff';c.fillRect(113,686,34,8);
-  c.fillStyle=T.ink;c.font='900 30px "Noto Sans TC",sans-serif';wrapText(c,zh,84,738,W-170,38);c.font='700 24px "Noto Sans TC",sans-serif';c.fillStyle=T.accent;c.fillText(en,84,796);
+  if(zh.includes('｜')){const [lab,txt]=zh.split('｜');c.fillStyle=T.accent;c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(lab,84,730);c.fillStyle=T.ink;c.font='700 25px "Noto Sans TC",sans-serif';wrapText(c,txt,84,772,W-170,32)}
+  else{c.fillStyle=T.ink;c.font='900 30px "Noto Sans TC",sans-serif';wrapText(c,zh,84,738,W-170,38);c.font='700 24px "Noto Sans TC",sans-serif';c.fillStyle=T.accent;c.fillText(en,84,796)}
   // discount + link
   c.fillStyle='#F6DE27';c.fillRect(60,836,330,64);c.strokeStyle=T.ink;c.lineWidth=4;c.strokeRect(60,836,330,64);c.fillStyle='#021F59';c.font='900 26px "Noto Sans TC",sans-serif';c.fillText(unlocked(win)?'🎁 解鎖 14 天免費試用':'🎁 差一點解鎖試用',76,878)
   c.fillStyle=T.ink;c.font='700 22px "Noto Sans TC",sans-serif';c.textAlign='right';c.fillText('你敢挑戰嗎？',W-60,862);c.font='16px "Noto Sans TC",sans-serif';
