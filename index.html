@@ -180,7 +180,7 @@ body{background:#1A1033}
       <div class="logos"><img id="lgW" alt="Speak"><img id="lgV" alt=""></div>
       <h1 class="title">烤肉翻面<small>中秋夜，答對英文才能翻肉串</small></h1>
       <div id="chal" class="chal" hidden></div>
-      <ul class="rules"><li>烤架上同時有 4 串肉，<b>答對英文才能幫一串「翻面」或「上菜」</b></li><li>點一下肉串選它（預設選最快焦的），看顏色判斷熟度，粉紅生肉烤到金黃焦糖色就能上菜，變黑就是快焦了；快焦會倒數提醒，<b>烤焦扣一顆心</b></li><li>用說的答對，<b>火候暫停 2 秒</b>；喊 “Flip!” 或 “Serve!” 也可以</li><li><b>Team Speak 救援 3 次</b>：卡住時幫你搶答</li><li><b>兩分鐘內烤好 5 串，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
+      <ul class="rules"><li>烤架上同時有 4 串肉，<b>答對英文才能幫一串「翻面」或「上菜」</b></li><li>點一下肉串選它（預設選最快焦的），看顏色判斷熟度，粉紅生肉烤到金黃焦糖色就能上菜，變黑就是快焦了；快焦會出現 ⚠️，<b>烤焦扣一顆心</b></li><li>用說的答對，<b>火候暫停 2 秒</b>；喊 “Flip!” 或 “Serve!” 也可以</li><li><b>Team Speak 救援 3 次</b>：卡住時幫你搶答</li><li><b>兩分鐘內烤好 5 串，就解鎖 Speak 14 天免費試用</b>（不用留 email、不綁信用卡）</li></ul>
       <div class="tierline" id="tierline"></div>
       <label class="nm">你的名字（放在分享卡上）<input id="nameIn" class="inp" maxlength="12" placeholder="例如：小明" autocomplete="nickname"></label>
       <button id="startBtn" class="big" type="button">開始挑戰</button>
@@ -370,19 +370,11 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
       c.save();c.translate(x,cy-drop);c.rotate(-.12);c.scale(k*Math.max(.08,sx),k);c.globalAlpha=s.born>0?1-s.born/.35*.6:1;this.drawSk(c,s.kind,up,dn);c.restore();c.globalAlpha=1;
       // name
       c.font='700 11px "Noto Sans TC",sans-serif';c.textAlign='center';const nm=FOODS[s.kind].name,nw=c.measureText(nm).width+12;c.fillStyle=sel&&this.ready?'#FFD166':'rgba(20,10,8,.8)';c.beginPath();c.roundRect(x-nw/2,top+8,nw,17,8);c.fill();c.fillStyle=sel&&this.ready?'#3A1F14':'#FFD166';c.fillText(nm,x,top+20);
-      if(running&&s.down>=70){const r=this.rate(t)*s.spd,secs=Math.max(0,(100-s.down)/r+Math.max(0,this.freeze)),full=30/r,by=top+44,fl=Math.floor(now*(secs<1.5?8:4))%2;
-        c.fillStyle=fl?'#EF4A3B':'#FF8A3D';c.beginPath();c.arc(x+30,by,15,0,7);c.fill();c.strokeStyle='#2a0d06';c.lineWidth=2;c.stroke();
-        c.strokeStyle='#FFD166';c.lineWidth=4;c.beginPath();c.arc(x+30,by,11,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,secs/full));c.stroke();
-        c.fillStyle='#fff';c.font='900 9px "Noto Sans TC",sans-serif';c.fillText(secs.toFixed(1),x+30,by+3)}
+      if(running&&s.down>=70){const r=this.rate(t)*s.spd,secs=Math.max(0,(100-s.down)/r+Math.max(0,this.freeze)),bl=Math.floor(now*(secs<1.5?8:3))%2,sz=secs<1.5?30:24;
+        c.save();c.font=sz+'px sans-serif';c.textAlign='center';c.globalAlpha=bl?1:.45;c.fillText('⚠️',x+24,top+56+(bl?0:2));c.restore()}
       c.textAlign='left'}
-    // banner for the most urgent skewer
-    if(running){const u=this.urgent(),s=this.sk[u];if(s.down>=72){const r=this.rate(t)*s.spd,secs=Math.max(0,(100-s.down)/r+Math.max(0,this.freeze)),fl=Math.floor(now*(secs<1.5?8:4))%2;
-      const hint=this.ready&&this.sel===u?(this.canServe(s)?'快上菜':'快翻面'):this.ready?'點它':'快答題';
-      const msg='⚠ '+FOODS[s.kind].name+'快焦了・'+hint;c.font='900 14px "Noto Sans TC",sans-serif';const w=Math.min(VW-16,c.measureText(msg).width+24);
-      c.fillStyle=fl?'#EF4A3B':'#FF8A3D';c.strokeStyle='#2a0d06';c.lineWidth=3;c.beginPath();c.roundRect(VW/2-w/2,top-30,w,28,14);c.fill();c.stroke();
-      c.fillStyle='#fff';c.textAlign='center';c.fillText(msg,VW/2,top-11);c.textAlign='left'}}
     // Team Speak Catcher brushing BBQ sauce on the selected skewer
-    {const si=running?this.sel:1,sx=this.slotX(si),tx=Math.max(36,Math.min(VW-36,sx-46));this.bx=this.bx==null?tx:this.bx+(tx-this.bx)*.06;const bx=this.bx,by=VH-6,hop=BUDDY.cheer>0?Math.abs(Math.sin(now*9))*14:0;
+    {const si=running?this.sel:1,sx=this.slotX(si),tx=Math.max(36,Math.min(VW-36,sx-46));this.bx=this.bx==null?tx:this.bx+(tx-this.bx)*.06;const bx=this.bx,by=top+8,hop=BUDDY.cheer>0?Math.abs(Math.sin(now*9))*14:0;
       const hx=bx+22,hy=by-hop-34,tip=cy+Math.sin(now*4)*46*k,tipx=sx-12*k;
       c.strokeStyle='#8A5A30';c.lineWidth=3;c.beginPath();c.moveTo(hx,hy);c.lineTo(tipx,tip+8);c.stroke();
       c.fillStyle='#5A2A12';c.save();c.translate(tipx,tip);c.rotate(Math.atan2(tip-hy,tipx-hx)+Math.PI/2);c.fillRect(-4,-2,8,12);c.fillStyle='#C9A15A';c.fillRect(-4,8,8,3);c.restore();
@@ -391,7 +383,7 @@ const GAME={title:'Speak 烤肉翻面',scoreName:'烤好幾串',canRevive:false,
       for(const d of this.drips||[]){d.y+=d.v/60;d.a-=.03;c.fillStyle='rgba(110,40,12,'+d.a+')';c.fillRect(d.x,d.y,2,3)}if(this.drips)this.drips=this.drips.filter(d=>d.a>0);
       drawMember(c,'catcher',bx,by-hop,now,BUDDY.cheer>0?'cheer':'brush',1);drawCheerFx(c,bx,by-40,now);
       c.save();c.font='900 8px "Rubik Mono One",sans-serif';c.textAlign='center';c.fillStyle='#FFD166';c.fillRect(bx-32,by-hop-74,64,11);c.fillStyle='#3A1F14';c.fillText('TEAM SPEAK',bx,by-hop-65);c.restore();
-      BUDDY.hit={x:bx-22,y:by-hop-76,w:44,h:76};drawBuddyBubble(c,bx+(bx<VW/2?26:-26),VH-68,bx<VW/2?1:-1,1)}
+      BUDDY.hit={x:bx-22,y:by-hop-76,w:44,h:76};drawBuddyBubble(c,bx+(bx<VW/2?28:-28),by-hop-30,bx<VW/2?1:-1,1)}
     if(this.freeze>0){c.fillStyle='#FFD166';c.font='700 13px "Noto Sans TC",sans-serif';c.textAlign='center';c.fillText('🎤 火候暫停中',VW/2,bot+18);c.textAlign='left'}},
   drawSk(c,kind,up,down){const F=FOODS[kind],self=this;c.lineJoin='round';
     const ol=()=>{c.lineWidth=2.5;c.strokeStyle='#2a160c'};
